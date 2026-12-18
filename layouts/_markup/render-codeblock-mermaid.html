@@ -1,5 +1,10 @@
-<div role="img" aria-label="{{ (T "mermaidDiagram") | default "Diagram" }}">
-  <pre class="mermaid hx:mt-6">
+{{- /* Accessible name of the diagram: the source's own `accTitle:` line when it has one, the localised default otherwise. The script that renders the <svg> copies it onto the <svg> (mermaid builds that element in the browser, so a wrapper cannot name it). */ -}}
+{{- $label := (T "mermaidDiagram") | default "Diagram" -}}
+{{- with findRESubmatch `(?m)^\s*accTitle\s*:\s*(\S.*?)\s*$` .Inner 1 -}}
+  {{- $label = index (index . 0) 1 -}}
+{{- end -}}
+<div>
+  <pre class="mermaid hx:mt-6" data-label="{{ $label }}">
     {{ .Inner | htmlEscape | safeHTML }}
   </pre>
 </div>
