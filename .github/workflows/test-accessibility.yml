@@ -14,7 +14,7 @@ defaults:
 
 jobs:
   a11y:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: accessibility
     env:
       HUGO_VERSION: 0.161.1

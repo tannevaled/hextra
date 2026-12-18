@@ -5,7 +5,7 @@
     "build:css": "npx postcss --config postcss.config.mjs --env production assets/css/styles.css -o assets/css/compiled/main.css",
     "build": "hugo --gc --minify --themesDir=../.. --source=docs",
     "test": "npx playwright test",
-    "test:a11y": "npx playwright test tests/accessibility.spec.ts",
+    "test:a11y": "npx playwright test tests/accessibility.spec.ts tests/mermaid-a11y.spec.ts",
     "test:mobile-menu": "npx playwright test tests/mobile-menu.spec.ts",
     "test:search-scope": "npx playwright test tests/search-scope.spec.ts",
     "test:search-cjk": "npx playwright test tests/search-cjk.spec.ts",
