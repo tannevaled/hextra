@@ -15,9 +15,13 @@
 {{- /* params.page.contentWidth (normal 72rem | wide 90rem | full 100%): the text column's cap; default full when fluid, else 72rem as before. */ -}}
 {{- $contentWidthValues := dict "normal" "72rem" "wide" "90rem" "full" "100%" -}}
 {{- $maxContentWidth := (index $contentWidthValues (site.Params.page.contentWidth | default $widthDefault)) | default "72rem" -}}
+
+{{- /* params.page.proseWidth: the measure of running text (paragraphs, lists, quotes, headings) in the wide column, any CSS length ("70ch"), or "none". Default 80ch when fluid, none otherwise. */ -}}
+{{- $maxProseWidth := (site.Params.page.proseWidth | default (cond $fluid "80ch" "none")) -}}
 */
 
 :root {
+  --hextra-max-prose-width: {{ $maxProseWidth }};
   --hextra-max-page-width: {{ $maxPageWidth }};
   --hextra-max-content-width: {{ $maxContentWidth }};
   --hextra-max-navbar-width: {{ $maxNavbarWidth }};
