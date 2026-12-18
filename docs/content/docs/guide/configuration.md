@@ -495,15 +495,9 @@ params:
 
 Available options for `params.page.width`: `full`, `wide`, `normal`.
 
-The main reading content width remains fixed at `72rem` by default.
+In this fork the layout is **responsive by default**: when `params.page.width` is not set, the page, navbar, footer and reading column all use the full viewport width. Setting `params.page.width` to `normal` or `wide` is the explicit opt-out; the reading column is then capped at `72rem`, and the navbar and footer at their own `normal` default.
 
-To customize content width, override the CSS variable in your custom stylesheet:
-
-```css {filename="assets/css/custom.css"}
-:root {
-  --hextra-max-content-width: 100%;
-}
-```
+`params.page.contentWidth` (`normal` = `72rem`, `wide` = `90rem`, `full` = `100%`) sets the reading column on its own, and a page's front matter `contentWidth` overrides it for that page.
 
 Similarly, the width of the navbar and footer can be customized by the `params.navbar.width` and `params.footer.width` parameters.
 

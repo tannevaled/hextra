@@ -1,10 +1,19 @@
+{{- $pageWidthValues := dict "normal" "80rem" "wide" "90rem" "full" "100%" -}}
+{{- $contentWidthValues := dict "normal" "72rem" "wide" "90rem" "full" "100%" -}}
 {{- with .Params.width -}}
-  {{- $pageWidthValues := dict "normal" "80rem" "wide" "90rem" "full" "100%" -}}
-  {{- $pageWidth := . -}}
-  {{- $maxPageWidth := (index $pageWidthValues $pageWidth) | default (index $pageWidthValues "normal") -}}
+  {{- $maxPageWidth := (index $pageWidthValues .) | default (index $pageWidthValues "normal") -}}
 <style>
 :root {
   --hextra-max-page-width: {{ $maxPageWidth }};
+}
+</style>
+{{- end -}}
+{{- /* Front matter contentWidth: normal | wide | full, the text column of this page only. */ -}}
+{{- with .Params.contentWidth -}}
+  {{- $maxContentWidth := (index $contentWidthValues .) | default (index $contentWidthValues "normal") -}}
+<style>
+:root {
+  --hextra-max-content-width: {{ $maxContentWidth }};
 }
 </style>
 {{- end -}}
