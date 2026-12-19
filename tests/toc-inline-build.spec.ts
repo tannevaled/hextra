@@ -1,0 +1,84 @@
+import { test, expect } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+// Builds small sites and reads the HTML: what `toc: inline` and `toc: false`
+// emit in the responsive default and with params.page.width set.
+
+function build(pageParams: string): { read: (p: string) => string; done: () => void } {
+  const siteDir = mkdtempSync(join(tmpdir(), "hextra-toc-inline-"));
+  const contentDir = join(siteDir, "content");
+  const publishDir = join(siteDir, "public");
+  const themesDir = join(siteDir, "themes");
+  mkdirSync(join(contentDir, "docs"), { recursive: true });
+  mkdirSync(themesDir);
+  symlinkSync(process.cwd(), join(themesDir, "hextra"), "dir");
+  writeFileSync(
+    join(siteDir, "hugo.yaml"),
+    `title: Test
+baseURL: https://example.org/
+theme: hextra
+params:
+  editURL:
+    enable: true
+    base: https://example.org/edit/main/content
+  toc:
+    displayTags: true
+${pageParams}`
+  );
+  writeFileSync(join(contentDir, "_index.md"), "---\ntitle: Home\n---\n");
+  writeFileSync(join(contentDir, "docs", "_index.md"), "---\ntitle: Docs\n---\n");
+  const page = (name: string, toc: string) =>
+    writeFileSync(
+      join(contentDir, "docs", `${name}.md`),
+      `---\ntitle: ${name}\ntoc: ${toc}\ntags: [alpha]\n---\n\n## One\n\ntext\n\n## Two\n\ntext\n`
+    );
+  page("inline", "inline");
+  page("off", "false");
+  page("normal", "true");
+  execFileSync("hugo", ["--source", siteDir, "--themesDir", themesDir, "--destination", publishDir], { cwd: process.cwd(), stdio: "pipe" });
+  return {
+    read: (p) => readFileSync(join(publishDir, "docs", p, "index.html"), "utf8"),
+    done: () => rmSync(siteDir, { recursive: true, force: true }),
+  };
+}
+
+const rail = '<nav class="hextra-toc ';
+
+test("responsive default: toc inline and toc false drop the rail; inline keeps edit link and tags at the foot", () => {
+  const s = build("");
+  try {
+    const inline = s.read("inline");
+    expect(inline).not.toContain(rail);
+    expect(inline).toContain("hextra-toc-inline");
+    const foot = inline.slice(inline.indexOf("hextra-toc-foot"));
+    expect(inline).toContain("hextra-toc-foot");
+    expect(foot).toContain("Edit this page");
+    expect(foot).toContain("alpha");
+    expect(inline).not.toContain('id="backToTop"');
+
+    expect(s.read("off")).not.toContain(rail);
+
+    const normal = s.read("normal");
+    expect(normal).toContain(rail);
+    expect(normal).toContain("Edit this page");
+    expect(normal).toContain('id="backToTop"');
+    expect(normal).not.toContain("hextra-toc-foot");
+  } finally {
+    s.done();
+  }
+});
+
+test("params.page.width set: toc false keeps the previous layout (empty column), inline still drops the rail", () => {
+  const s = build("  page:\n    width: normal\n");
+  try {
+    expect(s.read("off")).toContain(rail);
+    expect(s.read("inline")).not.toContain(rail);
+    expect(s.read("inline")).toContain("hextra-toc-foot");
+    expect(s.read("normal")).toContain(rail);
+  } finally {
+    s.done();
+  }
+});

@@ -12,9 +12,10 @@
 
 {{- /* Responsive default: sidebar table of contents from 2xl (a collapsible one above the article covers md..2xl, see components/toc-inline.html). params.page.width set: from xl, as before v0.25.0. */ -}}
 {{- $tocShow := cond (not site.Params.page.width) "hx:2xl:block" "hx:xl:block" -}}
-{{- /* `toc: inline` (the list stays in the page, see components/toc-inline.html) and a page's own `toc: false` render no sidebar at all, column included: the article takes the width. The callers that pass a stub dict (archives, glossary, taxonomy, term) keep the empty column, as before. */ -}}
+{{- /* `toc: inline` (the list stays in the page, see components/toc-inline.html) and a page's own `toc: false` render no sidebar at all, column included: the article takes the width (`toc: false` only in the responsive default; with params.page.width set the empty column stays, the previous layout). The tags, related pages and edit link of a `toc: inline` page go to the foot of the article (components/toc-inline-foot.html). The callers that pass a stub dict (archives, glossary, taxonomy, term) keep the empty column, as before. */ -}}
 {{- $tocMode := printf "%v" .Params.toc -}}
-{{- $noRail := or (eq $tocMode "inline") (and (eq $tocMode "false") (not (reflect.IsMap .))) -}}
+{{- $fluid := not site.Params.page.width -}}
+{{- $noRail := or (eq $tocMode "inline") (and $fluid (eq $tocMode "false") (not (reflect.IsMap .))) -}}
 {{- if not $noRail -}}
 <nav class="hextra-toc hx:order-last hx:hidden hx:w-64 hx:shrink-0 {{ $tocShow }} hx:print:hidden hx:px-4" aria-label="{{ $tableOfContents }}">
   {{- if $toc }}
@@ -36,44 +37,7 @@
 
       {{/* TOC bottom part */}}
       <div class="{{ $borderClass }} hx:sticky hx:bottom-0 hx:flex hx:flex-col hx:items-start hx:gap-2 hx:pb-8 hx:border-gray-200 hx:dark:border-neutral-800 hx:contrast-more:border-t hx:contrast-more:border-neutral-400 hx:contrast-more:shadow-none hx:contrast-more:dark:border-neutral-400">
-        {{- if and site.Params.toc.displayTags .Params.tags (not site.Params.toc.tagIcons) -}}
-          <div class="hx:flex hx:items-start hx:gap-x-2 hx:font-medium hx:text-xs">
-            <div class="hx:text-gray-500 hx:dark:text-gray-400 hx:contrast-more:text-gray-800 hx:contrast-more:dark:text-gray-50">{{ $tags }}</div>
-            <div class="hx:flex hx:flex-wrap hx:gap-y-1">
-              {{ partial "tags.html" (dict "context" .) }}
-            </div>
-          </div>
-        {{- end -}}
-        {{- partial "components/related-pages.html" . -}}
-        {{- if and site.Params.toc.displayTags site.Params.toc.tagIcons .Params.tags -}}
-          {{- /* toc.tagIcons: the tags last, after a line, each with a tag icon. */ -}}
-          <div class="hextra-toc-tags" aria-label="{{ $tags }}">
-            {{- range $tag := .Params.tags -}}
-              {{- with site.GetPage (printf "/tags/%s" $tag) -}}
-                <a href="{{ .RelPermalink }}">
-                  {{- partial "utils/icon.html" (dict "name" "tag" "attributes" `height=12 width=12 aria-hidden="true"`) -}}
-                  <span>{{ $tag }}</span>
-                </a>
-              {{- end -}}
-            {{- end -}}
-          </div>
-        {{- end -}}
-        {{- if site.Params.editURL.enable -}}
-          {{- $editURL := site.Params.editURL.base | default "" -}}
-          {{- with .Params.editURL -}}
-            {{/* if `editURL` is set in the front matter */}}
-            {{- $editURL = . -}}
-          {{- else -}}
-            {{- with .File -}}
-              {{/* `.FileInfo.Meta.SourceRoot` is a Hugo internal field, e.g. `/path/to/repo/content/en/` */}}
-              {{- $sourceDir := replace (strings.TrimPrefix .FileInfo.Meta.BaseDir .FileInfo.Meta.SourceRoot) "\\" "/" -}}
-              {{- $sourceDir = strings.TrimPrefix "/content" $sourceDir -}}
-              {{- $path := replace .Path "\\" "/" -}}
-              {{- $editURL = urls.JoinPath $editURL $sourceDir $path -}}
-            {{- end -}}
-          {{- end -}}
-          <a class="hx:inline-block hx:rounded-sm hx:text-xs hx:font-medium hx:text-gray-500 hx:hover:text-gray-900 hx:dark:text-gray-400 hx:dark:hover:text-gray-100 hx:contrast-more:text-gray-800 hx:contrast-more:dark:text-gray-50 hx:hextra-focus-visible-inset" href="{{ $editURL }}" target="_blank" rel="noreferrer">{{ $editThisPage }}</a>
-        {{- end -}}
+        {{- partial "components/toc-foot.html" . -}}
         {{/* Scroll To Top */}}
         <button id="backToTop" tabindex="-1" class="hx:cursor-pointer hx:transition-all hx:duration-75 hx:opacity-0 hx:text-xs hx:font-medium hx:text-gray-500 hx:hover:text-gray-900 hx:dark:text-gray-400 hx:dark:hover:text-gray-100 hx:contrast-more:text-gray-800 hx:contrast-more:dark:text-gray-50">
           <span>

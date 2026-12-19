@@ -1,0 +1,13 @@
+{{- /*
+  `toc: inline` pages have no sidebar, so the tags, related pages and
+  "Edit this page" link that the sidebar carries go to the foot of the article.
+  ("Scroll to top" stays a sidebar-only control.) Renders nothing otherwise.
+
+  @param {Page} .
+*/ -}}
+{{- if eq (printf "%v" .Params.toc) "inline" -}}
+  {{- $foot := partial "components/toc-foot.html" . -}}
+  {{- if strings.TrimSpace $foot -}}
+    <div class="hextra-toc-foot not-prose hx:print:hidden hx:mt-8 hx:flex hx:flex-col hx:items-start hx:gap-2 hx:border-t hx:border-gray-200 hx:dark:border-neutral-800 hx:pt-4">{{ $foot }}</div>
+  {{- end -}}
+{{- end -}}

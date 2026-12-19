@@ -204,7 +204,7 @@ toc: false
 ---
 ```
 
-Set `toc: inline` to keep the contents list in the page, as the collapsible "On this page" block under the title, at every width from 768 px, and to drop the right-hand sidebar and its 256 px column, so the article (a wide table, for example) uses the width. `toc: false` also removes the column, not only the list.
+Set `toc: inline` to keep the contents list in the page, as the collapsible "On this page" block under the title, at every width from 768 px, and to drop the right-hand sidebar and its 256 px column, so the article (a wide table, for example) uses the width. The "Edit this page" link, tags and related pages move to the foot of the article; "Scroll to top" exists only in the sidebar, so it is absent. `toc: false` also removes the column in the responsive default (with `params.page.width` set, the layout is unchanged).
 
 ```yaml {filename="content/comparison.md"}
 ---

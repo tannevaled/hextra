@@ -1,0 +1,48 @@
+{{- /*
+  The page-level extras that sit under the sidebar table of contents: tags,
+  related pages, tag icons, the "Edit this page" link. One definition for both
+  places that show them: the sidebar (toc.html) and, for `toc: inline` pages
+  that have no sidebar, the foot of the article (components/toc-inline-foot.html).
+
+  @param {Page} .
+*/ -}}
+{{- $tags := (T "tags") | default "Tags" -}}
+{{- $editThisPage := (T "editThisPage") | default "Edit this page" -}}
+{{- if and site.Params.toc.displayTags .Params.tags (not site.Params.toc.tagIcons) -}}
+  <div class="hx:flex hx:items-start hx:gap-x-2 hx:font-medium hx:text-xs">
+    <div class="hx:text-gray-500 hx:dark:text-gray-400 hx:contrast-more:text-gray-800 hx:contrast-more:dark:text-gray-50">{{ $tags }}</div>
+    <div class="hx:flex hx:flex-wrap hx:gap-y-1">
+      {{ partial "tags.html" (dict "context" .) }}
+    </div>
+  </div>
+{{- end -}}
+{{- partial "components/related-pages.html" . -}}
+{{- if and site.Params.toc.displayTags site.Params.toc.tagIcons .Params.tags -}}
+  {{- /* toc.tagIcons: the tags last, after a line, each with a tag icon. */ -}}
+  <div class="hextra-toc-tags" aria-label="{{ $tags }}">
+    {{- range $tag := .Params.tags -}}
+      {{- with site.GetPage (printf "/tags/%s" $tag) -}}
+        <a href="{{ .RelPermalink }}">
+          {{- partial "utils/icon.html" (dict "name" "tag" "attributes" `height=12 width=12 aria-hidden="true"`) -}}
+          <span>{{ $tag }}</span>
+        </a>
+      {{- end -}}
+    {{- end -}}
+  </div>
+{{- end -}}
+{{- if site.Params.editURL.enable -}}
+  {{- $editURL := site.Params.editURL.base | default "" -}}
+  {{- with .Params.editURL -}}
+    {{/* if `editURL` is set in the front matter */}}
+    {{- $editURL = . -}}
+  {{- else -}}
+    {{- with .File -}}
+      {{/* `.FileInfo.Meta.SourceRoot` is a Hugo internal field, e.g. `/path/to/repo/content/en/` */}}
+      {{- $sourceDir := replace (strings.TrimPrefix .FileInfo.Meta.BaseDir .FileInfo.Meta.SourceRoot) "\\" "/" -}}
+      {{- $sourceDir = strings.TrimPrefix "/content" $sourceDir -}}
+      {{- $path := replace .Path "\\" "/" -}}
+      {{- $editURL = urls.JoinPath $editURL $sourceDir $path -}}
+    {{- end -}}
+  {{- end -}}
+  <a class="hx:inline-block hx:rounded-sm hx:text-xs hx:font-medium hx:text-gray-500 hx:hover:text-gray-900 hx:dark:text-gray-400 hx:dark:hover:text-gray-100 hx:contrast-more:text-gray-800 hx:contrast-more:dark:text-gray-50 hx:hextra-focus-visible-inset" href="{{ $editURL }}" target="_blank" rel="noreferrer">{{ $editThisPage }}</a>
+{{- end -}}
