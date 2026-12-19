@@ -224,6 +224,7 @@
       "hx:-mr-2",
       "hx:-mt-20",
       "hx:-translate-y-1/2",
+      "hx:2xl:block",
       "hx:absolute",
       "hx:active:bg-gray-400/20",
       "hx:active:opacity-50",
