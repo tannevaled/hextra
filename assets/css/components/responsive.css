@@ -4,12 +4,15 @@
  * column; running text keeps a readable measure. The cap is
  * --hextra-max-prose-width (params.page.proseWidth, default 80ch when the
  * layout is fluid, none otherwise), and applies to text blocks only. A
- * paragraph, list or quote that contains media (an image, a table, a code
- * block, a figure, a diagram), at any depth, is not capped, so the media use
- * the full column. */
+ * paragraph, list or quote that contains block media (a table, a code block,
+ * a figure, a diagram, or an image that is the only element of its paragraph,
+ * alone or inside a link), at any depth, is not capped, so the media use the
+ * full column. A row of images (badges) or several images in a paragraph keep
+ * the cap. CSS cannot see text nodes, so a paragraph of text holding exactly
+ * one image is treated like a standalone image. */
 .content {
   :where(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6):not(
-      :where([class~="not-prose"], [class~="not-prose"] *, table *, :has(img, picture, table, pre, figure, video, iframe, .hextra-code-block))
+      :where([class~="not-prose"], [class~="not-prose"] *, table *, :has(> img:only-child, > a:only-child > img:only-child, p > img:only-child, p > a:only-child > img:only-child, picture, table, pre, figure, video, iframe, .hextra-code-block))
     ) {
     max-width: var(--hextra-max-prose-width);
   }

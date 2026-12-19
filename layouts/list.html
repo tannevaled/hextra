@@ -6,9 +6,9 @@
       <main id="content" class="hx:w-full hx:min-w-0 hextra-max-content-width hx:px-6 hx:pt-4 hx:md:px-12">
         {{ partial "custom/page-begin.html" . }}
         {{ partial "breadcrumb.html" (dict "page" . "enable" false) }}
-        {{ partial "components/toc-inline.html" . }}
         <div class="content">
           {{ if .Title }}<h1 class="hextra-page-title">{{ .Title }}</h1>{{ end }}
+          {{ partial "components/toc-inline.html" . }}
           {{ partial "custom/content-begin.html" . }}
           {{ .Content }}
           {{ partial "custom/content-end.html" . }}
