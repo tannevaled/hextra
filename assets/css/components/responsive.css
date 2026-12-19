@@ -1,0 +1,32 @@
+/* Responsive full width (v0.25.0).
+ *
+ * Wide elements (tables, code blocks, figures, images) use the whole content
+ * column; running text keeps a readable measure. The cap is
+ * --hextra-max-prose-width (params.page.proseWidth, default 80ch when the
+ * layout is fluid, none otherwise), and applies to text blocks only. A
+ * paragraph, list or quote that contains media (an image, a table, a code
+ * block, a figure, a diagram), at any depth, is not capped, so the media use
+ * the full column. */
+.content {
+  :where(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6):not(
+      :where([class~="not-prose"], [class~="not-prose"] *, table *, :has(img, picture, table, pre, figure, video, iframe, .hextra-code-block))
+    ) {
+    max-width: var(--hextra-max-prose-width);
+  }
+}
+
+/* Opt-in sticky first column, for a wide table scrolled sideways on a narrow
+ * screen: put the class on the table or on any element that contains it, e.g.
+ * <table class="hextra-sticky-first-col">. The cell background is opaque so
+ * the scrolled cells slide under the label. */
+.content {
+  :where(table.hextra-sticky-first-col, .hextra-sticky-first-col table) {
+    th:first-child,
+    td:first-child {
+      @apply hx:sticky hx:left-0 hx:z-1 hx:bg-white hx:dark:bg-dark;
+    }
+    thead th:first-child {
+      @apply hx:bg-gray-50 hx:dark:bg-gray-800;
+    }
+  }
+}

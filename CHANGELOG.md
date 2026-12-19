@@ -2,6 +2,16 @@
 
 Releases follow [semantic versioning](https://semver.org). Each states the upstream base it is built on.
 
+## v0.25.0 (unreleased)
+
+- **BREAKING (visual), responsive default only: the sidebar table of contents appears from 1536 px (`2xl`), not 1280 px (`xl`).** Between 1280 and 1535 px it took 256 px from the content column, which is where wide tables were squeezed most. The headings stay reachable at every width: from 768 px up to 1535 px a collapsible "On this page" block (`<details>`, `layouts/_partials/components/toc-inline.html`) sits above the article; below 768 px they are in the mobile menu, as before. Measured on a page with a table: column 1024 px (table 928) at 1280 px, against 768 px (table 672) before. The column narrows from 1184 to 1024 px at 1536 px, when the TOC moves to the sidebar. With `params.page.width` set (`normal`, `wide`), nothing changes: sidebar TOC from `xl`, no collapsible block.
+
+- **BREAKING (below v1, so MINOR): responsive full width is the default.** A site that sets no `params.page.width` now gets a fluid layout: page frame, navbar, footer and text column are all 100% of the viewport, the sidebar and table of contents keeping their own widths and collapsing at the theme's existing breakpoints. Before, the frame was capped at 80rem and the text column at a hard-coded 72rem, so a wide table stayed squeezed on a large screen (`page.width: full` widened the frame but not the column). **To keep the old narrow layout, set `params.page.width: normal` (or `wide`) explicitly**; with it set, navbar, footer and column default to their previous caps. `params.page.contentWidth` (`normal` 72rem, `wide` 90rem, `full`) sets the column cap on its own, and a page's front matter `contentWidth` overrides it for that page (`width` already did for the frame).
+
+- **Running text keeps a readable measure** in the wide column: paragraphs, lists, quotes and headings are capped at `params.page.proseWidth` (default `80ch` when the layout is fluid, none when `page.width` is set); tables, code blocks, images and figures use the whole column, and so does a paragraph, list or quote that contains one, at any depth (a table or image in a list item is not capped).
+- **Opt-in sticky first table column**: class `hextra-sticky-first-col` on a table or any element around it.
+- **CI**: the Playwright jobs run on `ubuntu-24.04`; `ubuntu-latest` is now 26.04, where Playwright cannot install chromium (every browser job failed before running a test, independently of the code).
+
 ## v0.24.1 (unreleased)
 
 - **version banner: no link to itself.** When the only published build is the development one (it holds both the alias `latest` and `properties.development`, as `pagespublish` writes before any release), its notice no longer offers "Go to the latest version", which was the same page. Tested by a new case of `tests/version-banner.spec.ts` that fails on v0.24.0.

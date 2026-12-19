@@ -6,6 +6,7 @@
       <main id="content" class="hx:w-full hx:min-w-0 hextra-max-content-width hx:px-6 hx:pt-4 hx:md:px-12">
         {{ partial "custom/page-begin.html" . }}
         {{ if .Title }}<h1 class="hextra-page-title hx:text-center">{{ .Title }}</h1>{{ end }}
+        {{ partial "components/toc-inline.html" . }}
         <div class="content">
           {{ partial "custom/content-begin.html" . }}
           {{ .Content }}

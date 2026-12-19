@@ -4,14 +4,24 @@
 {{- $layoutWidthValues := dict "normal" "80rem" "wide" "90rem" "full" "100%" -}}
 {{- $layoutWidthDefault := index $layoutWidthValues "normal" -}}
 
-{{- $maxPageWidth := (index $layoutWidthValues (site.Params.page.width | default "normal")) | default $layoutWidthDefault -}}
-{{- $maxNavbarWidth := (index $layoutWidthValues (site.Params.navbar.width | default "normal")) | default $layoutWidthDefault -}}
-{{- $maxFooterWidth := (index $layoutWidthValues (site.Params.footer.width | default "normal")) | default $layoutWidthDefault -}}
+{{- /* Responsive by default (v0.25.0): a site that sets no params.page.width gets a fluid layout, page, navbar, footer and text column all 100% of the viewport. Setting params.page.width to normal or wide is the explicit opt-out and restores the previous fixed caps. */ -}}
+{{- $fluid := not site.Params.page.width -}}
+{{- $widthDefault := cond $fluid "full" "normal" -}}
 
-{{- $maxContentWidth := "72rem" -}}
+{{- $maxPageWidth := (index $layoutWidthValues (site.Params.page.width | default $widthDefault)) | default $layoutWidthDefault -}}
+{{- $maxNavbarWidth := (index $layoutWidthValues (site.Params.navbar.width | default $widthDefault)) | default $layoutWidthDefault -}}
+{{- $maxFooterWidth := (index $layoutWidthValues (site.Params.footer.width | default $widthDefault)) | default $layoutWidthDefault -}}
+
+{{- /* params.page.contentWidth (normal 72rem | wide 90rem | full 100%): the text column's cap; default full when fluid, else 72rem as before. */ -}}
+{{- $contentWidthValues := dict "normal" "72rem" "wide" "90rem" "full" "100%" -}}
+{{- $maxContentWidth := (index $contentWidthValues (site.Params.page.contentWidth | default $widthDefault)) | default "72rem" -}}
+
+{{- /* params.page.proseWidth: the measure of running text (paragraphs, lists, quotes, headings) in the wide column, any CSS length ("70ch"), or "none". Default 80ch when fluid, none otherwise. */ -}}
+{{- $maxProseWidth := (site.Params.page.proseWidth | default (cond $fluid "80ch" "none")) -}}
 */
 
 :root {
+  --hextra-max-prose-width: {{ $maxProseWidth }};
   --hextra-max-page-width: {{ $maxPageWidth }};
   --hextra-max-content-width: {{ $maxContentWidth }};
   --hextra-max-navbar-width: {{ $maxNavbarWidth }};

@@ -86,6 +86,7 @@ body {
 }
 
 @import "./typography.css";
+@import "./components/responsive.css";
 @import "./highlight.css";
 @import "./components/alert.css";
 @import "./components/cards.css";

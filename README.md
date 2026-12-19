@@ -39,6 +39,10 @@ The template repository also includes a [GitHub Actions workflow](https://docs.g
 
 Refer to the [documentation](https://imfing.github.io/hextra/docs) for more information.
 
+### Responsive full width by default (tannevaled fork, v0.25.0, BREAKING)
+
+A site that sets no `params.page.width` now gets a fluid layout: page, navbar, footer and content column follow the viewport, wide elements (tables, code, figures) use the whole column, and running text keeps a readable measure (`params.page.proseWidth`, default `80ch`; media and the blocks that contain them are not capped). The sidebar table of contents appears from 1536 px, with a collapsible "On this page" above the article from 768 px up to that width. To keep the previous narrow layout, set `params.page.width: normal` (or `wide`) explicitly. `params.page.contentWidth` and the front matter `contentWidth` / `width` override the column and frame per site or page. Add the class `hextra-sticky-first-col` to a table (or any element around it) to keep its first column visible while it scrolls sideways. See the [configuration guide](docs/content/docs/guide/configuration.md) and the [changelog](CHANGELOG.md).
+
 ### Page history (tannevaled fork)
 
 `params.page.history: true` shows when, and by whom, each page was created. The creation data comes from git, through a small Go program (`cmd/pagehistory`, its own module, tested byte for byte against the shell script it replaces):

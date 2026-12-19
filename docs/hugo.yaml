@@ -195,7 +195,6 @@ params:
       # width: 40
       # height: 20
       # link: /
-    width: wide
 
   theme:
     # light | dark | system
@@ -206,7 +205,6 @@ params:
     enable: true
     displayCopyright: true
     displayPoweredBy: true
-    width: normal
 
   # Display the last modification date
   displayUpdatedDate: true
@@ -260,8 +258,9 @@ params:
       display: hover
 
   page:
-    # full (100%), wide (90rem), normal (80rem)
-    width: normal
+    # Unset: responsive, 100% of the viewport (fork default since v0.25.0).
+    # Opt out with: full (100%), wide (90rem), normal (80rem)
+    # width: normal
     # tabs:
     #   sync: true
     contextMenu:
