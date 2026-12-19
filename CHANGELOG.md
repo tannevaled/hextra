@@ -2,7 +2,11 @@
 
 Releases follow [semantic versioning](https://semver.org). Each states the upstream base it is built on.
 
-## v0.25.2 (unreleased)
+## v0.25.3 (unreleased)
+
+- No change for sites. The `toc: inline` fixture of the example site no longer carries a tag (it published `/tags/fixture/`); the tags and related pages at the foot of an inline page are tested by `tests/toc-inline-build.spec.ts`, which also asserts the related pages. Two unused variables are removed from `layouts/_partials/toc.html`.
+
+## v0.25.2
 
 - **`toc: inline` front matter**: the page keeps its "On this page" block at every width from 768 px and renders no sidebar table of contents, so the right-hand 256 px column is gone and the article takes the width (a 1920 px viewport gives the content 256 px more). The default is unchanged. Tested by `tests/toc-inline-always.spec.ts` at 1280, 1536, 1920 and 2560 px.
 - **`toc: inline` keeps the page footer items**: "Edit this page", tags and related pages move to the foot of the article (`layouts/_partials/components/toc-inline-foot.html`, sharing `components/toc-foot.html` with the sidebar). "Scroll to top" exists only in the sidebar, so it is absent on these pages.

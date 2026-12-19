@@ -26,6 +26,7 @@ params:
     base: https://example.org/edit/main/content
   toc:
     displayTags: true
+    displayRelated: true
 ${pageParams}`
   );
   writeFileSync(join(contentDir, "_index.md"), "---\ntitle: Home\n---\n");
@@ -57,6 +58,9 @@ test("responsive default: toc inline and toc false drop the rail; inline keeps e
     expect(inline).toContain("hextra-toc-foot");
     expect(foot).toContain("Edit this page");
     expect(foot).toContain("alpha");
+    // Related pages (the other pages sharing the tag) are part of the foot.
+    expect(foot).toContain("hextra-related-pages");
+    expect(foot).toContain("Related pages");
     expect(inline).not.toContain('id="backToTop"');
 
     expect(s.read("off")).not.toContain(rail);
