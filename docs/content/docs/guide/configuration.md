@@ -497,6 +497,10 @@ Available options for `params.page.width`: `full`, `wide`, `normal`.
 
 In this fork the layout is **responsive by default**: when `params.page.width` is not set, the page, navbar, footer and reading column all use the full viewport width. Setting `params.page.width` to `normal` or `wide` is the explicit opt-out; the reading column is then capped at `72rem`, and the navbar and footer at their own `normal` default.
 
+In the responsive default the sidebar table of contents appears from `2xl` (1536 px) so it does not take 256 px from the column on laptop screens. From 768 px up to that width the headings stay reachable through a collapsible "On this page" block above the article (below 768 px they are in the mobile menu). With `params.page.width` set, the table of contents stays in the sidebar from `xl` (1280 px), as before.
+
+Running text (paragraphs, quotes, headings, lists) is capped at `params.page.proseWidth` (default `80ch` in the responsive default, `none` otherwise). Tables, code blocks, images and figures are not capped, and neither is a paragraph, list or quote that contains one, at any depth, so they use the whole column.
+
 `params.page.contentWidth` (`normal` = `72rem`, `wide` = `90rem`, `full` = `100%`) sets the reading column on its own, and a page's front matter `contentWidth` overrides it for that page.
 
 Similarly, the width of the navbar and footer can be customized by the `params.navbar.width` and `params.footer.width` parameters.
