@@ -4,8 +4,8 @@ Releases follow [semantic versioning](https://semver.org). Each states the upstr
 
 ## v0.25.1 (unreleased)
 
-- **"On this page" block sits after the page title**, not above it (docs, blog, list and single layouts; the home page already did).
-- **A row of badges no longer lifts the 80ch cap.** The v0.25.0 rule exempted any paragraph containing an image. Now a paragraph is exempt only when an image is its only element (alone or inside a link), or it holds a table, `pre`, figure, code block, `picture`, `video` or `iframe`; a paragraph with several images (a badge row, text with badges) keeps the cap. Limit: CSS cannot see text, so a paragraph of text with exactly one image is still treated as a standalone image. (Hugo's `IsBlock` was tried and is false for every image unless `wrapStandAloneImageWithinParagraph` is disabled, so it cannot be the rule.)
+- **"On this page" block sits after the page title**, not above it (docs, blog, list and single layouts; the home page already did). It carries `not-prose`, as it now sits inside `.content`: without it the typography styles gave it disc bullets, an indent and blue underlined links. Tested by `tests/toc-inline.spec.ts`.
+- **A row of badges no longer lifts the 80ch cap.** The v0.25.0 rule exempted any paragraph containing an image. Now a paragraph is exempt only when an image is the only image of its paragraph or list item (alone or inside a link, using `:only-of-type` because an external link carries an `<svg>` icon beside its image; a tight list item `<li><img>` counts), or it holds a table, `pre`, figure, code block, `picture`, `video` or `iframe`; a paragraph with several images (a badge row, text with badges) keeps the cap. Limit: CSS cannot see text, so a paragraph of text with exactly one image is still treated as a standalone image. (Hugo's `IsBlock` was tried and is false for every image unless `wrapStandAloneImageWithinParagraph` is disabled, so it cannot be the rule.)
 - **Fixes the v0.25.0 line above**: the column narrows from 1279 px at 1535 px to 1024 px at 1536 px (it said "1184 to 1024").
 
 ## v0.25.0 (unreleased)
