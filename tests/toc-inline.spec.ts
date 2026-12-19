@@ -13,6 +13,7 @@ test("inline table of contents is not styled as prose", async ({ page }) => {
   const ul = details.locator("ul").first();
   await expect(ul).toHaveCSS("list-style-type", "none");
   await expect(ul).toHaveCSS("padding-left", "0px");
+  await expect(ul).toHaveCSS("margin-left", "0px");
   const link = details.locator("a").first();
   await expect(link).toHaveCSS("text-decoration-line", "none");
 
