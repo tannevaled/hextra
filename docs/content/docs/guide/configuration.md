@@ -204,6 +204,15 @@ toc: false
 ---
 ```
 
+Set `toc: inline` to keep the contents list in the page, as the collapsible "On this page" block under the title, at every width from 768 px, and to drop the right-hand sidebar and its 256 px column, so the article (a wide table, for example) uses the width. `toc: false` also removes the column, not only the list.
+
+```yaml {filename="content/comparison.md"}
+---
+title: Comparison
+toc: inline
+---
+```
+
 For AsciiDoc content, install the `asciidoctor` executable and allow Hugo to run it in your site configuration. Hextra reads the rendered AsciiDoc headings for the table of contents and search index. This support is experimental and is not considered stable.
 
 ```yaml {filename="hugo.yaml"}

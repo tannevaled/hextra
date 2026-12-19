@@ -12,6 +12,10 @@
 
 {{- /* Responsive default: sidebar table of contents from 2xl (a collapsible one above the article covers md..2xl, see components/toc-inline.html). params.page.width set: from xl, as before v0.25.0. */ -}}
 {{- $tocShow := cond (not site.Params.page.width) "hx:2xl:block" "hx:xl:block" -}}
+{{- /* `toc: inline` (the list stays in the page, see components/toc-inline.html) and a page's own `toc: false` render no sidebar at all, column included: the article takes the width. The callers that pass a stub dict (archives, glossary, taxonomy, term) keep the empty column, as before. */ -}}
+{{- $tocMode := printf "%v" .Params.toc -}}
+{{- $noRail := or (eq $tocMode "inline") (and (eq $tocMode "false") (not (reflect.IsMap .))) -}}
+{{- if not $noRail -}}
 <nav class="hextra-toc hx:order-last hx:hidden hx:w-64 hx:shrink-0 {{ $tocShow }} hx:print:hidden hx:px-4" aria-label="{{ $tableOfContents }}">
   {{- if $toc }}
     <div class="hextra-scrollbar hx:sticky hx:top-[var(--hextra-navbar-height)] hx:overflow-y-auto hx:pr-4 hx:pt-6 hx:text-sm [hyphens:auto] hx:max-h-[calc(100vh-var(--hextra-navbar-height)-env(safe-area-inset-bottom))] hx:ltr:-mr-4 hx:rtl:-ml-4">
@@ -83,6 +87,7 @@
     </div>
   {{ end -}}
 </nav>
+{{- end -}}
 
 {{/* TOC subheadings component. This is a recursive component that renders a list of headings. */}}
 {{- define "toc-subheading" -}}
