@@ -5,9 +5,9 @@
 // {{ $noResultsFound := (T "noResultsFound") | default "No results found." }}
 
 (function () {
-  const resultsFoundTemplate = '{{ (T "resultsFound") | default "%d results found" }}';
-  const noResultsText = '{{ $noResultsFound }}';
-  const loadingText = '{{ (T "searchLoading") | default "Loading the search index…" }}';
+  const resultsFoundTemplate = {{ (T "resultsFound") | default "%d results found" | jsonify }};
+  const noResultsText = {{ $noResultsFound | jsonify }};
+  const loadingText = {{ (T "searchLoading") | default "Loading the search index…" | jsonify }};
 
   const EDITABLE_TAGS = ['INPUT', 'SELECT', 'BUTTON', 'TEXTAREA'];
   const isMac = /iPad|iPhone|Macintosh/.test(navigator.userAgent);
