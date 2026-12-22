@@ -19,7 +19,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-latest, windows-latest]
+        # No macOS lane: the theme is Hugo templates and assets, and Hugo's
+        # output does not depend on the host OS. Windows stays for its path
+        # separators and line endings.
+        os: [ubuntu-24.04, windows-latest]
         # 0.161.1 embeds KaTeX 0.16.x; 0.166.0 embeds KaTeX 0.18.x. Testing
         # both covers each branch of the KaTeX CSS version selection in
         # layouts/_partials/scripts/katex.html.

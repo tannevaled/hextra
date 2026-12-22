@@ -19,7 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # Pure Go reading git output: one Unix lane is enough.
+        os: [ubuntu-latest]
     steps:
       - uses: actions/checkout@v4
         with:
