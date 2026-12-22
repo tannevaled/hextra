@@ -2,7 +2,7 @@
 
 Releases follow [semantic versioning](https://semver.org). Each states the upstream base it is built on.
 
-## v0.25.3 (unreleased)
+## v0.25.3
 
 - **The version banner and the search loading message are in French on a French site.** `i18n/fr.yaml` lacked `searchLoading`, `versionOutdated`, `versionDevelopment` and `versionBannerLink`, so Hugo fell back to English. A gate (`cmd/i18ncheck`, workflow `i18n`) now fails when `fr.yaml` lacks a key of `en.yaml`; other languages are only reported. The search dialog script now writes these three strings with `jsonify` instead of inside single quotes: a translation with an apostrophe (French "l'index") broke the minified script and the site build.
 
@@ -20,7 +20,7 @@ Releases follow [semantic versioning](https://semver.org). Each states the upstr
 - **A row of badges no longer lifts the 80ch cap.** The v0.25.0 rule exempted any paragraph containing an image. Now a paragraph is exempt only when an image is the only image of its paragraph or list item (alone or inside a link, using `:only-of-type` because an external link carries an `<svg>` icon beside its image; a tight list item `<li><img>` counts), or it holds a table, `pre`, figure, code block, `picture`, `video` or `iframe`; a paragraph with several images (a badge row, text with badges) keeps the cap. Limit: CSS cannot see text, so a paragraph of text with exactly one image is still treated as a standalone image. (Hugo's `IsBlock` was tried and is false for every image unless `wrapStandAloneImageWithinParagraph` is disabled, so it cannot be the rule.)
 - **Fixes the v0.25.0 line above**: the column narrows from 1279 px at 1535 px to 1024 px at 1536 px (it said "1184 to 1024").
 
-## v0.25.0 (unreleased)
+## v0.25.0
 
 - **BREAKING (visual), responsive default only: the sidebar table of contents appears from 1536 px (`2xl`), not 1280 px (`xl`).** Between 1280 and 1535 px it took 256 px from the content column, which is where wide tables were squeezed most. The headings stay reachable at every width: from 768 px up to 1535 px a collapsible "On this page" block (`<details>`, `layouts/_partials/components/toc-inline.html`) sits above the article; below 768 px they are in the mobile menu, as before. Measured on a page with a table: column 1024 px (table 928) at 1280 px, against 768 px (table 672) before. The column narrows from 1279 px at 1535 px to 1024 px at 1536 px, when the TOC moves to the sidebar. With `params.page.width` set (`normal`, `wide`), nothing changes: sidebar TOC from `xl`, no collapsible block.
 
@@ -30,7 +30,7 @@ Releases follow [semantic versioning](https://semver.org). Each states the upstr
 - **Opt-in sticky first table column**: class `hextra-sticky-first-col` on a table or any element around it.
 - **CI**: the Playwright jobs run on `ubuntu-24.04`; `ubuntu-latest` is now 26.04, where Playwright cannot install chromium (every browser job failed before running a test, independently of the code).
 
-## v0.24.1 (unreleased)
+## v0.24.1
 
 - **version banner: no link to itself.** When the only published build is the development one (it holds both the alias `latest` and `properties.development`, as `pagespublish` writes before any release), its notice no longer offers "Go to the latest version", which was the same page. Tested by a new case of `tests/version-banner.spec.ts` that fails on v0.24.0.
 
