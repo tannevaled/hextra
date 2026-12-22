@@ -1,0 +1,25 @@
+name: i18n
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "i18n/**"
+      - "cmd/i18ncheck/**"
+      - ".github/workflows/test-i18n.yml"
+
+concurrency:
+  group: i18n-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - name: fr.yaml has every key of en.yaml
+        working-directory: cmd/i18ncheck
+        run: go test -v ./...
