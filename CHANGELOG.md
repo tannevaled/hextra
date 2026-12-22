@@ -4,7 +4,7 @@ Releases follow [semantic versioning](https://semver.org). Each states the upstr
 
 ## v0.25.3 (unreleased)
 
-- **The version banner and the search loading message are in French on a French site.** `i18n/fr.yaml` lacked `searchLoading`, `versionOutdated`, `versionDevelopment` and `versionBannerLink`, so Hugo fell back to English. A gate (`cmd/i18ncheck`, workflow `i18n`) now fails when `fr.yaml` lacks a key of `en.yaml`; other languages are only reported.
+- **The version banner and the search loading message are in French on a French site.** `i18n/fr.yaml` lacked `searchLoading`, `versionOutdated`, `versionDevelopment` and `versionBannerLink`, so Hugo fell back to English. A gate (`cmd/i18ncheck`, workflow `i18n`) now fails when `fr.yaml` lacks a key of `en.yaml`; other languages are only reported. The search dialog script now writes these three strings with `jsonify` instead of inside single quotes: a translation with an apostrophe (French "l'index") broke the minified script and the site build.
 
 - No change for sites. The `toc: inline` fixture of the example site no longer carries a tag (it published `/tags/fixture/`); the tags and related pages at the foot of an inline page are tested by `tests/toc-inline-build.spec.ts`, which also asserts the related pages. Two unused variables are removed from `layouts/_partials/toc.html`.
 
