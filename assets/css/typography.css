@@ -47,6 +47,15 @@
     td {
       @apply hx:m-0 hx:border hx:border-gray-300 hx:p-2 hx:dark:border-gray-600;
     }
+    /* Inline code in a cell may break anywhere. overflow-wrap: break-word
+     * (the rule for code elsewhere) does not lower a cell's min-content
+     * width, so one identifier such as `compress/flate` or
+     * `compress`/`decompress` kept a prose column wider than a phone screen
+     * and pushed the end of every line out of view. Plain words and numbers
+     * keep their normal break rules. */
+    :where(td, th) code {
+      @apply hx:wrap-anywhere;
+    }
   }
   :where(ol):not(:where([class~=not-prose],[class~=not-prose] *)) {
     @apply hx:mt-6 hx:list-decimal hx:first:mt-0 hx:ltr:ml-6 hx:rtl:mr-6;

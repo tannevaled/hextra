@@ -4,6 +4,7 @@ Releases follow [semantic versioning](https://semver.org). Each states the upstr
 
 ## v0.25.3 (unreleased)
 
+- **A prose table with inline code fits a phone screen.** Inline `code` in a table cell now breaks anywhere (`overflow-wrap: anywhere`). The `break-word` rule that code uses elsewhere does not lower a cell's min-content width, so one identifier such as `` `compress`/`decompress` `` held a prose column at 177 px and a three-column table at 357 px inside a 342 px column on a 390 px screen: the end of every line was cut off and could only be read by scrolling the table sideways. Plain words and numbers keep their normal break rules, so a numeric table still scrolls instead of splitting digits. Tested by `tests/table-narrow.spec.ts` at 390 px (357 px before, fits after).
 - No change for sites. The `toc: inline` fixture of the example site no longer carries a tag (it published `/tags/fixture/`); the tags and related pages at the foot of an inline page are tested by `tests/toc-inline-build.spec.ts`, which also asserts the related pages. Two unused variables are removed from `layouts/_partials/toc.html`.
 
 ## v0.25.2
