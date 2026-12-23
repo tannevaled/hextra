@@ -7,7 +7,7 @@ import { join } from "node:path";
 // Builds small sites and reads the HTML: what `toc: inline` and `toc: false`
 // emit in the responsive default and with params.page.width set.
 
-function build(pageParams: string): { read: (p: string) => string; done: () => void } {
+function build(pageParams: string): { dir: string; read: (p: string) => string; done: () => void } {
   const siteDir = mkdtempSync(join(tmpdir(), "hextra-toc-inline-"));
   const contentDir = join(siteDir, "content");
   const publishDir = join(siteDir, "public");
@@ -35,8 +35,13 @@ ${pageParams}`
   page("inline", "inline");
   page("off", "false");
   page("normal", "true");
+  // A generic section (layout list.html), with a page so the list is not empty.
+  mkdirSync(join(contentDir, "notes"), { recursive: true });
+  writeFileSync(join(contentDir, "notes", "_index.md"), "---\ntitle: Notes\ntags: [alpha]\n---\n");
+  writeFileSync(join(contentDir, "notes", "one.md"), "---\ntitle: One\n---\n\ntext\n");
   execFileSync("hugo", ["--source", siteDir, "--themesDir", themesDir, "--destination", publishDir], { cwd: process.cwd(), stdio: "pipe" });
   return {
+    dir: siteDir,
     read: (p) => readFileSync(join(publishDir, "docs", p, "index.html"), "utf8"),
     done: () => rmSync(siteDir, { recursive: true, force: true }),
   };
@@ -76,6 +81,21 @@ test("responsive default: toc inline and toc false drop the rail; inline keeps e
     expect(inline.slice(inline.indexOf("hextra-toc-foot"), inline.indexOf("Edit this page"))).not.toContain("hx:2xl:hidden");
     // toc: false: no rail and no foot.
     expect(s.read("off")).not.toContain("hextra-toc-foot");
+  } finally {
+    s.done();
+  }
+});
+
+test("responsive default: the home page and a generic list page also get the foot below 2xl", () => {
+  const s = build("");
+  try {
+    for (const html of [readFileSync(join(s.dir, "public", "index.html"), "utf8"), s.read("../notes")]) {
+      expect(html).toContain(rail);
+      const foot = html.slice(html.indexOf("hextra-toc-foot"));
+      expect(html).toContain("hextra-toc-foot");
+      expect(foot).toContain("hx:2xl:hidden");
+      expect(foot).toContain("Edit this page");
+    }
   } finally {
     s.done();
   }
