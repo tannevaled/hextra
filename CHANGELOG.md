@@ -4,6 +4,8 @@ Releases follow [semantic versioning](https://semver.org). Each states the upstr
 
 ## Unreleased
 
+- **Test-only follow-ups to the foot tests.** `build()` in `tests/toc-inline-build.spec.ts` now removes its temporary site on every failing path and keeps the hugo error in the thrown message, and links the theme with a junction on Windows (a directory symlink needs Developer Mode there). `tests/edit-link-widths.spec.ts` also asserts that the sidebar table of contents is hidden below 1536 px and visible from it on the docs section page. The home page (`hextra-home` layout, no foot) and a generic list page are not served by the browser suite; they stay asserted by class on a built site.
+
 - **Clarifies v0.25.4: the foot below 1536 px is on every page that has the sidebar table of contents, not only docs pages.** The home page (`layouts/home.html`), generic list pages (`layouts/list.html`), single pages, blog posts and docs pages and sections all call `components/toc-inline-foot.html`, so a home or list page with an edit link, tags or related pages now shows them at the foot below 1536 px (the example site's own home uses the `hextra-home` layout, which has none). Tests: `tests/edit-link-widths.spec.ts` also covers a docs section page at the same eight widths; `tests/toc-inline-build.spec.ts` asserts the foot on a built home and a generic list page.
 
 ## v0.26.0
