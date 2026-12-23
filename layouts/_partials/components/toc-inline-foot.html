@@ -1,13 +1,25 @@
 {{- /*
-  `toc: inline` pages have no sidebar, so the tags, related pages and
-  "Edit this page" link that the sidebar carries go to the foot of the article.
-  ("Scroll to top" stays a sidebar-only control.) Renders nothing otherwise.
+  The tags, related pages and "Edit this page" link that the sidebar table of
+  contents carries (components/toc-foot.html), repeated at the foot of the
+  article wherever that sidebar is not on screen. ("Scroll to top" stays a
+  sidebar-only control.)
+
+  - `toc: inline` pages have no sidebar: the foot shows at every width.
+  - Responsive default (params.page.width unset), sidebar present: the sidebar
+    appears from 2xl (1536 px) only, so below it the foot is the only place
+    these links can be reached; it hides from 2xl (`hx:2xl:hidden`), where the
+    sidebar takes over.
+  - Otherwise (params.page.width set, or `toc: false`): nothing, as before.
 
   @param {Page} .
 */ -}}
-{{- if eq (printf "%v" .Params.toc) "inline" -}}
+{{- $tocMode := printf "%v" .Params.toc -}}
+{{- $fluid := not site.Params.page.width -}}
+{{- $inline := eq $tocMode "inline" -}}
+{{- $belowRail := and $fluid (not $inline) (ne $tocMode "false") -}}
+{{- if or $inline $belowRail -}}
   {{- $foot := partial "components/toc-foot.html" . -}}
   {{- if strings.TrimSpace $foot -}}
-    <div class="hextra-toc-foot not-prose hx:print:hidden hx:mt-8 hx:flex hx:flex-col hx:items-start hx:gap-2 hx:border-t hx:border-gray-200 hx:dark:border-neutral-800 hx:pt-4">{{ $foot }}</div>
+    <div class="hextra-toc-foot not-prose hx:print:hidden {{ if $belowRail }}hx:2xl:hidden {{ end }}hx:mt-8 hx:flex hx:flex-col hx:items-start hx:gap-2 hx:border-t hx:border-gray-200 hx:dark:border-neutral-800 hx:pt-4">{{ $foot }}</div>
   {{- end -}}
 {{- end -}}

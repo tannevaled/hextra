@@ -2,6 +2,10 @@
 
 Releases follow [semantic versioning](https://semver.org). Each states the upstream base it is built on.
 
+## v0.25.4
+
+- **"Edit this page", tags and related pages are back below 1536 px in the responsive default.** Since v0.25.0 the sidebar table of contents, which carries them, appears from `2xl` (1536 px) only, so between 768 and 1535 px (and on phones) a normal page showed none of them. They now sit at the foot of the article below 1536 px and hide from 1536 px, where the sidebar takes over (`layouts/_partials/components/toc-inline-foot.html`, class `hx:2xl:hidden`). Unchanged: `toc: inline` pages (foot at every width), `toc: false` pages (no foot), and sites that set `params.page.width` (sidebar from `xl`, no foot). Tested by `tests/edit-link-widths.spec.ts`: exactly one visible edit link at 390, 768, 1024, 1280, 1400, 1535, 1536 and 1920 px (6 of the 8 widths fail on v0.25.3); `tests/toc-inline-build.spec.ts` covers the configurations.
+
 ## v0.25.3
 
 - **The version banner and the search loading message are in French on a French site.** `i18n/fr.yaml` lacked `searchLoading`, `versionOutdated`, `versionDevelopment` and `versionBannerLink`, so Hugo fell back to English. A gate (`cmd/i18ncheck`, workflow `i18n`) now fails when `fr.yaml` lacks a key of `en.yaml`; other languages are only reported. The search dialog script now writes these three strings with `jsonify` instead of inside single quotes: a translation with an apostrophe (French "l'index") broke the minified script and the site build.
