@@ -1,9 +1,9 @@
 /* Responsive full width (v0.25.0).
  *
  * Wide elements (tables, code blocks, figures, images) use the whole content
- * column; running text keeps a readable measure. The cap is
- * --hextra-max-prose-width (params.page.proseWidth, default 80ch when the
- * layout is fluid, none otherwise), and applies to text blocks only. A
+ * column; running text spans it too by default (v0.26.0). A cap is opt-in:
+ * --hextra-max-prose-width (params.page.proseWidth, a CSS length such as
+ * 80ch; default none), and applies to text blocks only. A
  * paragraph, list or quote that contains block media (a table, a code block,
  * a figure, a diagram, or an image that is the only image of its paragraph or
  * list item, alone or inside a link), at any depth, is not capped, so the

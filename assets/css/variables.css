@@ -16,8 +16,8 @@
 {{- $contentWidthValues := dict "normal" "72rem" "wide" "90rem" "full" "100%" -}}
 {{- $maxContentWidth := (index $contentWidthValues (site.Params.page.contentWidth | default $widthDefault)) | default "72rem" -}}
 
-{{- /* params.page.proseWidth: the measure of running text (paragraphs, lists, quotes, headings) in the wide column, any CSS length ("70ch"), or "none". Default 80ch when fluid, none otherwise. */ -}}
-{{- $maxProseWidth := (site.Params.page.proseWidth | default (cond $fluid "80ch" "none")) -}}
+{{- /* params.page.proseWidth: the measure of running text (paragraphs, lists, quotes, headings) in the wide column, any CSS length ("80ch"), or "none". Default none (v0.26.0): running text spans the whole column, like the frame, navbar and footer. Set a length to restore a readable measure. */ -}}
+{{- $maxProseWidth := (site.Params.page.proseWidth | default "none") -}}
 */
 
 :root {
