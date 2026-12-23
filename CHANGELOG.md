@@ -2,6 +2,10 @@
 
 Releases follow [semantic versioning](https://semver.org). Each states the upstream base it is built on.
 
+## Unreleased
+
+- **Clarifies v0.25.4: the foot below 1536 px is on every page that has the sidebar table of contents, not only docs pages.** The home page (`layouts/home.html`), generic list pages (`layouts/list.html`), single pages, blog posts and docs pages and sections all call `components/toc-inline-foot.html`, so a home or list page with an edit link, tags or related pages now shows them at the foot below 1536 px (the example site's own home uses the `hextra-home` layout, which has none). Tests: `tests/edit-link-widths.spec.ts` also covers a docs section page at the same eight widths; `tests/toc-inline-build.spec.ts` asserts the foot on a built home and a generic list page.
+
 ## v0.26.0
 
 - **BREAKING (visual, below v1 so MINOR): running text spans the full content column by default.** v0.25.0 made the frame, navbar, footer and column fluid but still capped paragraphs, lists, quotes and headings at `80ch`. An unset `params.page.proseWidth` is now `none`, the same pattern as `page.width` and `contentWidth`. **To keep the readable measure, set `params.page.proseWidth: 80ch`** (or any CSS length). Sites that set `params.page.width` already had no cap and are unchanged.
