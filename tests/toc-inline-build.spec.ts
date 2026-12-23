@@ -31,11 +31,7 @@ ${pageParams}`
   );
   writeFileSync(join(contentDir, "_index.md"), "---\ntitle: Home\n---\n");
   writeFileSync(join(contentDir, "docs", "_index.md"), "---\ntitle: Docs\n---\n");
-  const page = (name: string, toc: string) =>
-    writeFileSync(
-      join(contentDir, "docs", `${name}.md`),
-      `---\ntitle: ${name}\ntoc: ${toc}\ntags: [alpha]\n---\n\n## One\n\ntext\n\n## Two\n\ntext\n`
-    );
+  const page = (name: string, toc: string) => writeFileSync(join(contentDir, "docs", `${name}.md`), `---\ntitle: ${name}\ntoc: ${toc}\ntags: [alpha]\n---\n\n## One\n\ntext\n\n## Two\n\ntext\n`);
   page("inline", "inline");
   page("off", "false");
   page("normal", "true");
@@ -69,7 +65,17 @@ test("responsive default: toc inline and toc false drop the rail; inline keeps e
     expect(normal).toContain(rail);
     expect(normal).toContain("Edit this page");
     expect(normal).toContain('id="backToTop"');
-    expect(normal).not.toContain("hextra-toc-foot");
+    // The rail appears from 2xl only: below it the foot carries the edit link,
+    // and it hides from 2xl where the rail takes over.
+    const normalFoot = normal.slice(normal.indexOf("hextra-toc-foot"));
+    expect(normal).toContain("hextra-toc-foot");
+    expect(normalFoot).toContain("hx:2xl:hidden");
+    expect(normalFoot).toContain("Edit this page");
+    expect(normalFoot).toContain("alpha");
+    // An inline page has no rail: its foot never hides.
+    expect(inline.slice(inline.indexOf("hextra-toc-foot"), inline.indexOf("Edit this page"))).not.toContain("hx:2xl:hidden");
+    // toc: false: no rail and no foot.
+    expect(s.read("off")).not.toContain("hextra-toc-foot");
   } finally {
     s.done();
   }
@@ -82,6 +88,8 @@ test("params.page.width set: toc false keeps the previous layout (empty column),
     expect(s.read("inline")).not.toContain(rail);
     expect(s.read("inline")).toContain("hextra-toc-foot");
     expect(s.read("normal")).toContain(rail);
+    // The previous layout: the rail from xl, no foot.
+    expect(s.read("normal")).not.toContain("hextra-toc-foot");
   } finally {
     s.done();
   }
