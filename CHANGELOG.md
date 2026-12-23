@@ -2,6 +2,10 @@
 
 Releases follow [semantic versioning](https://semver.org). Each states the upstream base it is built on.
 
+## v0.26.0
+
+- **BREAKING (visual, below v1 so MINOR): running text spans the full content column by default.** v0.25.0 made the frame, navbar, footer and column fluid but still capped paragraphs, lists, quotes and headings at `80ch`. An unset `params.page.proseWidth` is now `none`, the same pattern as `page.width` and `contentWidth`. **To keep the readable measure, set `params.page.proseWidth: 80ch`** (or any CSS length). Sites that set `params.page.width` already had no cap and are unchanged.
+
 ## v0.25.4
 
 - **"Edit this page", tags and related pages are back below 1536 px in the responsive default.** Since v0.25.0 the sidebar table of contents, which carries them, appears from `2xl` (1536 px) only, so between 768 and 1535 px (and on phones) a normal page showed none of them. They now sit at the foot of the article below 1536 px and hide from 1536 px, where the sidebar takes over (`layouts/_partials/components/toc-inline-foot.html`, class `hx:2xl:hidden`). Unchanged: `toc: inline` pages (foot at every width), `toc: false` pages (no foot), and sites that set `params.page.width` (sidebar from `xl`, no foot). Tested by `tests/edit-link-widths.spec.ts`: exactly one visible edit link at 390, 768, 1024, 1280, 1400, 1535, 1536 and 1920 px (6 of the 8 widths fail on v0.25.3); `tests/toc-inline-build.spec.ts` covers the configurations.
