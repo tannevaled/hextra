@@ -9,12 +9,25 @@ import { join } from "node:path";
 
 function build(pageParams: string): { dir: string; read: (p: string) => string; done: () => void } {
   const siteDir = mkdtempSync(join(tmpdir(), "hextra-toc-inline-"));
+  const done = () => rmSync(siteDir, { recursive: true, force: true });
+  // The temporary site is removed on every failing path (setup or hugo);
+  // on success the caller's done() removes it.
+  try {
+    return buildIn(siteDir, pageParams, done);
+  } catch (e) {
+    done();
+    throw e;
+  }
+}
+
+function buildIn(siteDir: string, pageParams: string, done: () => void): { dir: string; read: (p: string) => string; done: () => void } {
   const contentDir = join(siteDir, "content");
   const publishDir = join(siteDir, "public");
   const themesDir = join(siteDir, "themes");
   mkdirSync(join(contentDir, "docs"), { recursive: true });
   mkdirSync(themesDir);
-  symlinkSync(process.cwd(), join(themesDir, "hextra"), "dir");
+  // A directory symlink needs Developer Mode on Windows; a junction needs no privilege.
+  symlinkSync(process.cwd(), join(themesDir, "hextra"), process.platform === "win32" ? "junction" : "dir");
   writeFileSync(
     join(siteDir, "hugo.yaml"),
     `title: Test
@@ -39,11 +52,16 @@ ${pageParams}`
   mkdirSync(join(contentDir, "notes"), { recursive: true });
   writeFileSync(join(contentDir, "notes", "_index.md"), "---\ntitle: Notes\ntags: [alpha]\n---\n");
   writeFileSync(join(contentDir, "notes", "one.md"), "---\ntitle: One\n---\n\ntext\n");
-  execFileSync("hugo", ["--source", siteDir, "--themesDir", themesDir, "--destination", publishDir], { cwd: process.cwd(), stdio: "pipe" });
+  try {
+    execFileSync("hugo", ["--source", siteDir, "--themesDir", themesDir, "--destination", publishDir], { cwd: process.cwd(), stdio: "pipe" });
+  } catch (e) {
+    const err = e as { message: string; stderr?: Buffer; stdout?: Buffer };
+    throw new Error(`hugo failed: ${err.message}\n${err.stderr?.toString() ?? ""}${err.stdout?.toString() ?? ""}`);
+  }
   return {
     dir: siteDir,
     read: (p) => readFileSync(join(publishDir, "docs", p, "index.html"), "utf8"),
-    done: () => rmSync(siteDir, { recursive: true, force: true }),
+    done,
   };
 }
 
