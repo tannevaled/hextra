@@ -41,7 +41,7 @@
       {{- $sourceDir := replace (strings.TrimPrefix .FileInfo.Meta.BaseDir .FileInfo.Meta.SourceRoot) "\\" "/" -}}
       {{- $sourceDir = strings.TrimPrefix "/content" $sourceDir -}}
       {{- $path := replace .Path "\\" "/" -}}
-      {{- partial "utils/check-edit-url-base.html" (dict "base" $editURL "rel" (path.Join $sourceDir $path)) -}}
+      {{- partial "utils/check-edit-url-base.html" (dict "base" $editURL "rel" (path.Join $sourceDir $path) "lang" site.Language.Lang) -}}
       {{- $editURL = urls.JoinPath $editURL $sourceDir $path -}}
     {{- end -}}
   {{- end -}}

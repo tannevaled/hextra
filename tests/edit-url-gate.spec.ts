@@ -9,7 +9,7 @@ import { join } from "node:path";
 
 type Result = { status: number | null; log: string; html: string };
 
-function build(base: string): Result {
+function build(base: string, frBase?: string): Result {
   const siteDir = mkdtempSync(join(tmpdir(), "hextra-edit-url-"));
   try {
     const publishDir = join(siteDir, "public");
@@ -28,7 +28,7 @@ languages:
     contentDir: content/en
   fr:
     contentDir: content/fr
-params:
+${frBase ? `    params:\n      editURL:\n        enable: true\n        base: "${frBase}"\n` : ""}params:
   editURL:
     enable: true
     base: "${base}"
@@ -70,9 +70,26 @@ test("a base without the repository name fails the build", () => {
   expect(r.log).toContain('Set it to "https://github.com/org/<repo>/edit/main/content"');
 });
 
-// Not judged: a repository named "edit", other hosts, other layouts.
+test("a per-language base is judged for its own language", () => {
+  const r = build("https://github.com/org/repo/edit/main/content", "https://github.com/org/repo/edit/main/content/fr//");
+  expect(r.status, r.log).not.toBe(0);
+  expect(r.log).toContain("ends with /content/fr");
+  expect(r.log).toContain('Set it to "https://github.com/org/repo/edit/main/content".');
+});
+
+test("both faults at once: the suggested value fixes both", () => {
+  const r = build("https://github.com/org/edit/main/content/en");
+  expect(r.status, r.log).not.toBe(0);
+  expect(r.log).toContain('Set it to "https://github.com/org/<repo>/edit/main/content"');
+});
+
+// Not judged: a repository named "edit", a section or branch that merely looks
+// like the pattern, other hosts, other layouts.
 for (const base of [
   "https://github.com/org/edit/edit/main/content",
+  "https://github.com/org/edit/raw/main/content",
+  "https://github.com/org/repo/edit/main/content/docs",
+  "https://github.com/org/repo/edit/content/en",
   "https://gitlab.com/org/repo/-/edit/main/content/en",
   "https://example.org/org/edit/main/content",
   "https://github.com/org/repo/edit/main/docs/content",
