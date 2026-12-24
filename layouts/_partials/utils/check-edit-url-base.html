@@ -1,0 +1,50 @@
+{{- /*
+  Fails the build on a github.com `params.editURL.base` that cannot give a
+  working "Edit this page" link (go-fleettools/fleettools#287). Two shapes only;
+  other hosts and other layouts are not judged.
+
+  1. The repository is missing: github.com/<org>/edit/<branch>/...
+  2. The base is .../edit/<branch>/.../content/<lang>, <lang> is the language
+     being built, and the page path already starts with <lang>/: the link would
+     point at content/<lang>/<lang>/...
+
+  errorf prints one line per distinct message, however many pages call this.
+
+  @param {String} base  params.editURL.base
+  @param {String} rel   the page's source path below content/, e.g. en/docs/a.md
+  @param {String} lang  the language being built
+*/ -}}
+{{- $base := strings.TrimRight "/" .base -}}
+{{- $rel := strings.TrimPrefix "/" .rel -}}
+{{- $lang := .lang -}}
+{{- $u := urls.Parse $base -}}
+{{- if eq (lower $u.Host) "github.com" -}}
+  {{- $segs := split (strings.Trim $u.Path "/") "/" -}}
+  {{- $n := len $segs -}}
+  {{- /* A repository may be named "edit": then a GitHub verb follows it. */ -}}
+  {{- $verbs := slice "edit" "blob" "tree" "new" "raw" "blame" "wiki" "commits" "upload" "delete" "issues" "pull" "pulls" "releases" "discussions" -}}
+  {{- $noRepo := false -}}
+  {{- if ge $n 3 -}}
+    {{- $noRepo = and (eq (index $segs 1) "edit") (not (in $verbs (index $segs 2))) -}}
+  {{- end -}}
+  {{- /* The base, without the repeated language when that is also wrong. */ -}}
+  {{- $fixed := $base -}}
+  {{- $doubled := false -}}
+  {{- /* org/repo/edit/branch before content/<lang>: six segments, five without the repository. */ -}}
+  {{- $min := cond $noRepo 5 6 -}}
+  {{- if ge $n $min -}}
+    {{- if and (eq (index $segs (sub $n 2)) "content") (eq (index $segs (sub $n 1)) $lang) (hasPrefix $rel (printf "%s/" $lang)) -}}
+      {{- if or $noRepo (eq (index $segs 2) "edit") -}}
+        {{- $doubled = true -}}
+        {{- $fixed = strings.TrimRight "/" (strings.TrimSuffix (printf "/%s" $lang) $base) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $noRepo -}}
+    {{- $path := split (strings.Trim (urls.Parse $fixed).Path "/") "/" -}}
+    {{- $fixed = printf "%s://%s/%s/<repo>/%s" $u.Scheme $u.Host (index $segs 0) (delimit (after 1 $path) "/") -}}
+    {{- errorf "hextra: params.editURL.base %q has no repository name (github.com/<org>/edit/...). Set it to %q, with <repo> replaced by the repository name." $base $fixed -}}
+  {{- else if $doubled -}}
+    {{- errorf "hextra: params.editURL.base %q ends with /content/%s, and page paths already start with %s/, so edit links point at content/%s/%s/. Set it to %q." $base $lang $lang $lang $lang $fixed -}}
+  {{- end -}}
+{{- end -}}

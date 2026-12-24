@@ -7,8 +7,10 @@ import { join } from "node:path";
 test("every tests/*.spec.ts is named by an npm script", () => {
   const root = process.cwd();
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-  const scripts = Object.values(pkg.scripts as Record<string, string>).join(
-    "\n",
+  // Whole words: a substring match accepts two paths glued by a missing space,
+  // which playwright then selects neither of.
+  const scripts = Object.values(pkg.scripts as Record<string, string>).flatMap(
+    (s) => s.split(/\s+/),
   );
 
   const specs = readdirSync(join(root, "tests")).filter((f) =>
