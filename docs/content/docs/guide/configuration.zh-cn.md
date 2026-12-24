@@ -191,10 +191,11 @@ toc: false
 params:
   editURL:
     enable: true
-    base: "https://github.com/your-username/your-repo/edit/main"
+    base: "https://github.com/your-username/your-repo/edit/main/content"
 ```
 
-编辑链接将基于提供的 URL 作为根目录自动为每个页面生成。
+编辑链接将基于提供的 URL 作为根目录自动为每个页面生成。页面路径（包括 `en/` 之类的语言目录）会追加在其后，因此 `base` 以 `content` 结尾。对于 github.com，缺少仓库名或语言重复（`.../content/en`）的 `base` 会导致构建失败。
+没有源文件的页面（例如没有 `_index.md` 的章节）不显示编辑链接。
 如果想为特定页面设置编辑链接，可以在页面的 front matter 中设置 `editURL` 参数：
 
 ```yaml {filename="content/docs/guide/configuration.md"}

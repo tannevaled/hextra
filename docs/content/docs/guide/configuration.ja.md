@@ -191,10 +191,11 @@ toc: false
 params:
   editURL:
     enable: true
-    base: "https://github.com/your-username/your-repo/edit/main"
+    base: "https://github.com/your-username/your-repo/edit/main/content"
 ```
 
-編集リンクは提供されたURLをルートディレクトリとして各ページに対して自動生成されます。
+編集リンクは提供されたURLをルートディレクトリとして各ページに対して自動生成されます。`en/` などの言語別ディレクトリを含むページのパスが追加されるため、`base` は `content` で終わります。github.com では、リポジトリ名が欠けている場合や言語が重複する場合（`.../content/en`）、ビルドは失敗します。
+`_index.md` のないセクションなど、ソースファイルのないページには編集リンクが表示されません。
 特定のページに対して編集リンクを設定したい場合は、ページのフロントマターで `editURL` パラメータを設定できます：
 
 ```yaml {filename="content/docs/guide/configuration.md"}

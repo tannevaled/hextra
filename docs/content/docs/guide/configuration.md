@@ -236,10 +236,11 @@ To configure the page edit link, we can set the `params.editURL.base` parameter 
 params:
   editURL:
     enable: true
-    base: "https://github.com/your-username/your-repo/edit/main"
+    base: "https://github.com/your-username/your-repo/edit/main/content"
 ```
 
-The edit links will be automatically generated for each page based on the provided url as root directory.
+The edit links will be automatically generated for each page based on the provided url as root directory. The page path, including a per-language content directory such as `en/`, is appended to it, so the base ends in `content`. For github.com, a base that lacks the repository name, or that repeats the language (`.../content/en`), fails the build.
+A page with no source file, such as a section without `_index.md`, has no edit link.
 If you want to set edit link for a specific page, you can set the `editURL` parameter in the front matter of the page:
 
 ```yaml {filename="content/docs/guide/configuration.md"}
