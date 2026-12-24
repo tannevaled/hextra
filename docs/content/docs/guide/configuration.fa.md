@@ -191,10 +191,11 @@ toc: false
 params:
   editURL:
     enable: true
-    base: "https://github.com/your-username/your-repo/edit/main"
+    base: "https://github.com/your-username/your-repo/edit/main/content"
 ```
 
-لینک‌های ویرایش به طور خودکار برای هر صفحه بر اساس URL ارائه شده به عنوان دایرکتوری ریشه ایجاد می‌شوند.
+لینک‌های ویرایش به طور خودکار برای هر صفحه بر اساس URL ارائه شده به عنوان دایرکتوری ریشه ایجاد می‌شوند. مسیر صفحه، همراه با دایرکتوری زبان مانند `en/`، به آن افزوده می‌شود؛ پس مقدار `base` به `content` ختم می‌شود. برای github.com، اگر نام مخزن جا افتاده باشد یا زبان تکرار شده باشد (`.../content/en`)، ساخت سایت با خطا متوقف می‌شود.
+صفحه‌ای که فایل منبع ندارد، مانند بخشی بدون `_index.md`، لینک ویرایش ندارد.
 اگر می‌خواهید لینک ویرایش را برای یک صفحه خاص تنظیم کنید، می‌توانید پارامتر `editURL` را در front matter صفحه تنظیم کنید:
 
 ```yaml {filename="content/docs/guide/configuration.md"}
