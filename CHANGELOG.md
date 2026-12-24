@@ -2,7 +2,9 @@
 
 Releases follow [semantic versioning](https://semver.org). Each states the upstream base it is built on.
 
-## Unreleased
+## v0.27.0
+
+- **No "Edit this page" link on a page with nothing to edit.** A page with no source file (a section without `_index.md`) linked to the bare `editURL.base`, a directory. The link is now rendered only when the page has a source file or sets `editURL` in its front matter.
 
 - **BREAKING (below v1 so MINOR): a broken github.com `params.editURL.base` now fails the build.** Two shapes are refused, because neither can give a working "Edit this page" link: a base with no repository name (`github.com/<org>/edit/<branch>/...`), and a base ending in `/content/<lang>` when page paths already start with `<lang>/` (rendered `content/en/en/...`). The error names the value to set, normally `https://github.com/<org>/<repo>/edit/<branch>/content`. Other hosts and layouts are not judged. Tested by `tests/edit-url-gate.spec.ts`.
 

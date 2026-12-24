@@ -31,19 +31,23 @@
   </div>
 {{- end -}}
 {{- if site.Params.editURL.enable -}}
-  {{- $editURL := site.Params.editURL.base | default "" -}}
+  {{- /* Empty, so no link, unless the front matter gives a URL or the page has a source file: a section without _index.md has neither. */ -}}
+  {{- $editURL := "" -}}
   {{- with .Params.editURL -}}
     {{/* if `editURL` is set in the front matter */}}
     {{- $editURL = . -}}
   {{- else -}}
     {{- with .File -}}
+      {{- $base := site.Params.editURL.base | default "" -}}
       {{/* `.FileInfo.Meta.SourceRoot` is a Hugo internal field, e.g. `/path/to/repo/content/en/` */}}
       {{- $sourceDir := replace (strings.TrimPrefix .FileInfo.Meta.BaseDir .FileInfo.Meta.SourceRoot) "\\" "/" -}}
       {{- $sourceDir = strings.TrimPrefix "/content" $sourceDir -}}
       {{- $path := replace .Path "\\" "/" -}}
-      {{- partial "utils/check-edit-url-base.html" (dict "base" $editURL "rel" (path.Join $sourceDir $path) "lang" site.Language.Lang) -}}
-      {{- $editURL = urls.JoinPath $editURL $sourceDir $path -}}
+      {{- partial "utils/check-edit-url-base.html" (dict "base" $base "rel" (path.Join $sourceDir $path) "lang" site.Language.Lang) -}}
+      {{- $editURL = urls.JoinPath $base $sourceDir $path -}}
     {{- end -}}
   {{- end -}}
-  <a class="hx:inline-block hx:rounded-sm hx:text-xs hx:font-medium hx:text-gray-500 hx:hover:text-gray-900 hx:dark:text-gray-400 hx:dark:hover:text-gray-100 hx:contrast-more:text-gray-800 hx:contrast-more:dark:text-gray-50 hx:hextra-focus-visible-inset" href="{{ $editURL }}" target="_blank" rel="noreferrer">{{ $editThisPage }}</a>
+  {{- with $editURL -}}
+    <a class="hx:inline-block hx:rounded-sm hx:text-xs hx:font-medium hx:text-gray-500 hx:hover:text-gray-900 hx:dark:text-gray-400 hx:dark:hover:text-gray-100 hx:contrast-more:text-gray-800 hx:contrast-more:dark:text-gray-50 hx:hextra-focus-visible-inset" href="{{ . }}" target="_blank" rel="noreferrer">{{ $editThisPage }}</a>
+  {{- end -}}
 {{- end -}}
