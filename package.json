@@ -11,7 +11,7 @@
     "test:search-cjk": "npx playwright test tests/search-cjk.spec.ts",
     "test:search-typing": "npx playwright test tests/search-typing.spec.ts",
     "test:version-banner":"npx playwright test tests/version-banner.spec.ts",
-    "test:build": "npx playwright test tests/asciidoc.spec.ts tests/edit-link-widths.spec.ts tests/edit-url-gate.spec.ts tests/katex.spec.ts tests/language-flags.spec.ts tests/openapi.spec.ts tests/prose-width.spec.ts tests/render-link.spec.ts tests/search-data.spec.ts tests/search-fragments.spec.ts tests/spec-registered.spec.ts tests/toc-inline.spec.ts tests/toc-inline-always.spec.ts tests/toc-inline-build.spec.ts tests/version-select.spec.ts"
+    "test:build": "npx playwright test tests/asciidoc.spec.ts tests/edit-link-widths.spec.ts tests/edit-url-gate.spec.ts tests/edit-url.spec.ts tests/edit-url-module.spec.ts tests/katex.spec.ts tests/language-flags.spec.ts tests/openapi.spec.ts tests/prose-width.spec.ts tests/render-link.spec.ts tests/search-data.spec.ts tests/search-fragments.spec.ts tests/spec-registered.spec.ts tests/toc-inline.spec.ts tests/toc-inline-always.spec.ts tests/toc-inline-build.spec.ts tests/version-select.spec.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.3",
