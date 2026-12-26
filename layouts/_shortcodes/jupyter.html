@@ -95,7 +95,14 @@ Render Jupyter Notebook
         {{- end -}}
         {{- with $as.Get "uri" -}}
           {{- $attachmentURI := . -}}
-          {{- $attachmentRefs := slice $attachmentName (replace $attachmentName " " "%20") (urls.PathEscape $attachmentName) (urlquery $attachmentName) -}}
+          {{- /* Go's url.PathEscape, which Hugo 0.146.0 does not offer: urlquery,
+            but a space is %20 and $&+=:@ stay. A literal "%" is %25, so no
+            other text can look like one of these escapes. */ -}}
+          {{- $pathEscaped := replace (urlquery $attachmentName) "+" "%20" -}}
+          {{- range slice (slice "%24" "$") (slice "%26" "&") (slice "%2B" "+") (slice "%3D" "=") (slice "%3A" ":") (slice "%40" "@") -}}
+            {{- $pathEscaped = replace $pathEscaped (index . 0) (index . 1) -}}
+          {{- end -}}
+          {{- $attachmentRefs := slice $attachmentName (replace $attachmentName " " "%20") $pathEscaped (urlquery $attachmentName) -}}
           {{- range $attachmentRef := $attachmentRefs -}}
             {{- $lineContent = replace $lineContent (printf "attachment:%s" $attachmentRef) $attachmentURI -}}
           {{- end -}}

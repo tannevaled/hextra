@@ -18,21 +18,28 @@
 {{- $filename := replace .Filename "\\" "/" -}}
 {{- $projectDir := printf "%s/" (replace hugo.WorkingDir "\\" "/") -}}
 {{- $module := "" -}}
+{{- /* The longest root wins: the path of one module can begin with another's. */ -}}
+{{- $rootLen := 0 -}}
 {{- range $dependency := hugo.Deps -}}
   {{- range slice "_vendor" "themes" -}}
     {{- $root := printf "%s%s/%s/" $projectDir . $dependency.Path -}}
-    {{- if strings.HasPrefix $filename $root -}}
+    {{- if and (strings.HasPrefix $filename $root) (gt (len $root) $rootLen) -}}
+      {{- $rootLen = len $root -}}
       {{- $module = strings.TrimPrefix $root $filename -}}
     {{- end -}}
   {{- end -}}
-  {{- /* The module cache holds <path>@<version>/, each capital letter written "!" and lower case. */ -}}
-  {{- $dep := . -}}
-  {{- with .Replace -}}{{- $dep = . -}}{{- end -}}
-  {{- if $dep.Version -}}
-    {{- $marker := printf "/%s@%s/" (replaceRE `([A-Z])` "!$1" $dep.Path) (replaceRE `([A-Z])` "!$1" $dep.Version) | lower -}}
-    {{- $parts := split $filename $marker -}}
-    {{- if gt (len $parts) 1 -}}
-      {{- $module = index $parts 1 -}}
+  {{- /* The module cache holds <path>@<version>/, each capital letter written "!"
+    and lower case. A replaced module is looked for under both names: Hugo mounts
+    the original when go.sum lacks the hash of the replacement. */ -}}
+  {{- $deps := slice . -}}
+  {{- with .Replace -}}{{- $deps = $deps | append . -}}{{- end -}}
+  {{- range $deps -}}
+    {{- if .Version -}}
+      {{- $marker := printf "/%s@%s/" (replaceRE `([A-Z])` "!$1" .Path) (replaceRE `([A-Z])` "!$1" .Version) | lower -}}
+      {{- $parts := split $filename $marker -}}
+      {{- if gt (len $parts) 1 -}}
+        {{- $module = index $parts 1 -}}
+      {{- end -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}

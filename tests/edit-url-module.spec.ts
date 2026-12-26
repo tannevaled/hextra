@@ -95,6 +95,47 @@ function h1(entries: Record<string, string>) {
   return `h1:${sha(lines.join("")).digest("base64")}`;
 }
 
+// The files a module proxy serves for one version of a module, and the go.sum
+// lines that go with them.
+function moduleFiles(mod: string, version: string, content: Record<string, string>) {
+  const gomod = `module ${mod}\n\ngo 1.21\n`;
+  const entries = Object.fromEntries(Object.entries({ "go.mod": gomod, ...content }).map(([name, body]) => [`${mod}@${version}/${name}`, body]));
+  const proxy = `../proxy/${mod.replace(/[A-Z]/g, (c) => `!${c.toLowerCase()}`)}/@v`;
+  return {
+    sum: `${mod} ${version} ${h1(entries)}\n${mod} ${version}/go.mod ${h1({ "go.mod": gomod })}\n`,
+    files: {
+      [`${proxy}/list`]: `${version}\n`,
+      [`${proxy}/${version}.info`]: `{"Version":"${version}","Time":"2020-01-01T00:00:00Z"}`,
+      [`${proxy}/${version}.mod`]: gomod,
+      [`${proxy}/${version}.zip`]: zip(entries),
+    },
+  };
+}
+
+// go.mod replaces the module by a fork. Without the fork's hash in go.sum, Hugo
+// mounts the original.
+for (const [name, forkInSum] of [
+  ["a module replaced by another version links below the replacement's root", true],
+  ["a replaced module missing from go.sum links below the original's root", false],
+] as const) {
+  test(name, () => {
+    const original = moduleFiles("example.com/mod", "v1.0.0", { "docs/original.md": page });
+    const fork = moduleFiles("example.com/fork", "v1.0.1", { "docs/fork.md": page });
+    const links = editLinks(
+      (dir) => `${params(repo)}${imports("example.com/mod", mount("docs"))}  proxy: ${pathToFileURL(join(dir, "proxy")).href}\n`,
+      {
+        "go.mod": "module example.com/site\n\ngo 1.21\n\nrequire example.com/mod v1.0.0\n\nreplace example.com/mod => example.com/fork v1.0.1\n",
+        "go.sum": original.sum + (forkInSum ? fork.sum : ""),
+        ...original.files,
+        ...fork.files,
+      },
+      [forkInSum ? "fork/index.html" : "original/index.html"]
+    );
+
+    expect(links).toEqual([`${repo}/docs/${forkInSum ? "fork" : "original"}.md`]);
+  });
+}
+
 test("a module from the module cache links below its root", () => {
   // The capital letter is stored as "!m" in the module cache.
   const mod = "example.com/Mod";
@@ -128,6 +169,22 @@ test("a vendored module with another source directory links below its root", () 
   const links = editLinks(() => `${params(repo)}${imports("example.com/mod", mount("docs/en"))}`, { ...vendored, "_vendor/example.com/mod/docs/en/guide.md": page }, ["guide/index.html"]);
 
   expect(links).toEqual([`${repo}/docs/en/guide.md`]);
+});
+
+// The path of "mod" is a prefix of the path of "mod/sub", which is imported first.
+test("a vendored module nested in another links below its own root", () => {
+  const links = editLinks(
+    () => `${params(repo)}module:\n  imports:\n    - path: example.com/mod/sub\n    - path: example.com/mod\n`,
+    {
+      "go.mod": "module example.com/site\n\ngo 1.21\n\nrequire (\n\texample.com/mod v1.0.0\n\texample.com/mod/sub v1.0.0\n)\n",
+      "_vendor/modules.txt": "# example.com/mod/sub v1.0.0\n# example.com/mod v1.0.0\n",
+      "_vendor/example.com/mod/sub/content/s.md": page,
+      "_vendor/example.com/mod/content/m.md": page,
+    },
+    ["s/index.html", "m/index.html"]
+  );
+
+  expect(links).toEqual([`${repo}/content/s.md`, `${repo}/content/m.md`]);
 });
 
 test("a theme under themes/ links below its root", () => {
