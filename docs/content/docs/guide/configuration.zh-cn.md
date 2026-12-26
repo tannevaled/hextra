@@ -196,6 +196,9 @@ params:
 
 编辑链接将基于提供的 URL 作为根目录自动为每个页面生成。页面路径（包括 `en/` 之类的语言目录）会追加在其后，因此 `base` 以 `content` 结尾。对于 github.com，缺少仓库名或语言重复（`.../content/en`）的 `base` 会导致构建失败。
 没有源文件的页面（例如没有 `_index.md` 的章节）不显示编辑链接。
+
+对于来自模块或主题的页面（位于模块缓存、`_vendor/` 或 `themes/` 中），追加的路径是相对于该模块根目录的路径，而不是相对于你的项目。
+有两类根目录无法从 Hugo 获知：被本地目录替换的模块的根目录（`module.replacements`、`go.mod` 中的 `replace`、workspace），以及位于 `themes/` 以外的 `themesDir` 中的主题的根目录。这类页面的链接可能有误：请在其 front matter 中设置 `editURL`。
 如果想为特定页面设置编辑链接，可以在页面的 front matter 中设置 `editURL` 参数：
 
 ```yaml {filename="content/docs/guide/configuration.md"}

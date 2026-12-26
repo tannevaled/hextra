@@ -23,11 +23,12 @@ jobs:
         # output does not depend on the host OS. Windows stays for its path
         # separators and line endings.
         os: [ubuntu-24.04, windows-latest]
+        # 0.146.0 is the minimum theme.toml declares.
         # 0.161.1 embeds KaTeX 0.16.x; 0.166.0 embeds KaTeX 0.18.x. Testing
         # both covers each branch of the KaTeX CSS version selection in
         # layouts/_partials/scripts/katex.html. 0.173.0 closes `.FileInfo.Meta`
         # to templates.
-        hugo-version: ["0.161.1", "0.166.0", "0.173.0"]
+        hugo-version: ["0.146.0", "0.161.1", "0.166.0", "0.173.0"]
     # Most of these specs build temporary Hugo sites and inspect the output
     # files directly; toc-inline.spec.ts drives Chromium against the docs
     # site, which Playwright serves itself (webServer in playwright.config.ts).
