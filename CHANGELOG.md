@@ -2,6 +2,10 @@
 
 Releases follow [semantic versioning](https://semver.org). Each states the upstream base it is built on.
 
+## Unreleased
+
+- **Hugo 0.173 builds again.** Hugo 0.173 refuses `.FileInfo.Meta` in templates, so every build with `params.editURL.enable` failed. The "Edit this page" path now comes from the source file name relative to the project, as in imfing/hextra#1094. Links under `content/` do not change. Four links that were wrong change: a directory or a single file mounted from elsewhere in the project links to its source, a `contentDir` that only begins with `content` (`content-en`) is no longer truncated, and a page mounted from outside the project links to its logical content path. Tested by `tests/edit-url.spec.ts`.
+
 ## v0.27.0
 
 - **No "Edit this page" link on a page with nothing to edit.** A page with no source file (a section without `_index.md`) linked to the bare `editURL.base`, a directory. The link is now rendered only when the page has a source file or sets `editURL` in its front matter.
