@@ -2,12 +2,13 @@
 
 Releases follow [semantic versioning](https://semver.org). Each states the upstream base it is built on.
 
-## Unreleased
+## v0.27.1
 
 - **Hugo 0.173 builds again.** Hugo 0.173 refuses `.FileInfo.Meta` in templates, so every build with `params.editURL.enable` failed. The "Edit this page" path now comes from the source file name, as in imfing/hextra#1094, and from `hugo.Deps`. For the project's own `content/` directory, and for modules and themes in the module cache, `_vendor/` or `themes/` (path below the module root), links do not change. Links that were wrong change: a directory or a single file mounted from elsewhere in the project links to its source (also inside a module), a `contentDir` that only begins with `content` (`content-en`) is no longer truncated, and a page mounted from outside the project links to its logical content path. Tested by `tests/edit-url.spec.ts` and `tests/edit-url-module.spec.ts`.
   - **Limit: some module links do change and can be wrong.** Hugo tells templates nothing about the root of a module replaced by a local directory (`module.replacements`, a `replace` in `go.mod`, a workspace), or of a theme in a `themesDir` outside the project: their pages link to the logical content path, `.File.Path`. A theme in a `themesDir` other than `themes/` inside the project links to its path below the project. Set `editURL` in the front matter of such a page to give its link.
   - The check on `params.editURL.base` ending in `/content/<lang>` now judges only the project's own files, so content from a module or a mount never fails a build.
   - A module nested in another (`example.com/mod/sub` and `example.com/mod`) links below its own root whatever the import order, and a module replaced by another version links below the root of whichever of the two Hugo mounts.
+  - The Persian, Japanese and Chinese configuration guides now describe how module and theme pages are linked, as the English one does.
 
 - **Hugo 0.146.0, the minimum in `theme.toml`, builds again and is now tested in CI.** A notebook with attachments failed there (`urls.PathEscape` does not exist in 0.146.0), and the example site did not build (`relref "blog/v0.13"` needs the `.md` extension on that version). Tested by `tests/jupyter.spec.ts`.
 
