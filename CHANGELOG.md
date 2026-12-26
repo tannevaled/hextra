@@ -4,7 +4,9 @@ Releases follow [semantic versioning](https://semver.org). Each states the upstr
 
 ## Unreleased
 
-- **Hugo 0.173 builds again.** Hugo 0.173 refuses `.FileInfo.Meta` in templates, so every build with `params.editURL.enable` failed. The "Edit this page" path now comes from the source file name relative to the project, as in imfing/hextra#1094. Links under `content/` do not change. Four links that were wrong change: a directory or a single file mounted from elsewhere in the project links to its source, a `contentDir` that only begins with `content` (`content-en`) is no longer truncated, and a page mounted from outside the project links to its logical content path. Tested by `tests/edit-url.spec.ts`.
+- **Hugo 0.173 builds again.** Hugo 0.173 refuses `.FileInfo.Meta` in templates, so every build with `params.editURL.enable` failed. The "Edit this page" path now comes from the source file name, as in imfing/hextra#1094, and from `hugo.Deps`. For the project's own `content/` directory, and for modules and themes in the module cache, `_vendor/` or `themes/` (path below the module root), links do not change. Links that were wrong change: a directory or a single file mounted from elsewhere in the project links to its source (also inside a module), a `contentDir` that only begins with `content` (`content-en`) is no longer truncated, and a page mounted from outside the project links to its logical content path. Tested by `tests/edit-url.spec.ts` and `tests/edit-url-module.spec.ts`.
+  - **Limit: some module links do change and can be wrong.** Hugo tells templates nothing about the root of a module replaced by a local directory (`module.replacements`, a `replace` in `go.mod`, a workspace), or of a theme in a `themesDir` outside the project: their pages link to the logical content path, `.File.Path`. A theme in a `themesDir` other than `themes/` inside the project links to its path below the project. Set `editURL` in the front matter of such a page to give its link.
+  - The check on `params.editURL.base` ending in `/content/<lang>` now judges only the project's own files, so content from a module or a mount never fails a build.
 
 ## v0.27.0
 

@@ -39,19 +39,10 @@
   {{- else -}}
     {{- with .File -}}
       {{- $base := site.Params.editURL.base | default "" -}}
-      {{- /*
-        `.FileInfo.Meta` is closed to templates from Hugo 0.173, so the path comes
-        from the source file name, relative to the project (imfing/hextra#1094).
-        A file outside the project (a mount) keeps its logical path, `.Path`.
-      */ -}}
-      {{- $path := replace .Path "\\" "/" -}}
-      {{- $filename := replace .Filename "\\" "/" -}}
-      {{- $projectDir := printf "%s/" (replace hugo.WorkingDir "\\" "/") -}}
-      {{- if strings.HasPrefix $filename $projectDir -}}
-        {{- $path = strings.TrimPrefix $projectDir $filename | strings.TrimPrefix "content/" -}}
-      {{- end -}}
-      {{- partial "utils/check-edit-url-base.html" (dict "base" $base "rel" $path "lang" site.Language.Lang) -}}
-      {{- $editURL = urls.JoinPath $base $path -}}
+      {{- $source := partial "utils/edit-url-path.html" . -}}
+      {{- /* The base check is about the project's own layout: a file from a module, a theme or a mount never fails the build for it. */ -}}
+      {{- partial "utils/check-edit-url-base.html" (dict "base" $base "rel" (cond $source.project $source.path "") "lang" site.Language.Lang) -}}
+      {{- $editURL = urls.JoinPath $base $source.path -}}
     {{- end -}}
   {{- end -}}
   {{- with $editURL -}}

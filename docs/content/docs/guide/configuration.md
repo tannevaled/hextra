@@ -241,6 +241,9 @@ params:
 
 The edit links will be automatically generated for each page based on the provided url as root directory. The page path, including a per-language content directory such as `en/`, is appended to it, so the base ends in `content`. For github.com, a base that lacks the repository name, or that repeats the language (`.../content/en`), fails the build.
 A page with no source file, such as a section without `_index.md`, has no edit link.
+
+For a page from a module or a theme (in the module cache, `_vendor/` or `themes/`), the path appended is the one below that module's root, not below your project.
+Two roots cannot be known from Hugo: that of a module replaced by a local directory (`module.replacements`, a `replace` in `go.mod`, a workspace), and that of a theme in a `themesDir` other than `themes/`. The link of such a page can be wrong: set `editURL` in its front matter.
 If you want to set edit link for a specific page, you can set the `editURL` parameter in the front matter of the page:
 
 ```yaml {filename="content/docs/guide/configuration.md"}

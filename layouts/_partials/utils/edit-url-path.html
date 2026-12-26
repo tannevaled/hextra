@@ -1,0 +1,48 @@
+{{- /*
+  The path of a page's source file, to append to `params.editURL.base`.
+  `.FileInfo.Meta` is closed to templates from Hugo 0.173, so it comes from the
+  file name (imfing/hextra#1094) and the module list in `hugo.Deps`:
+
+  - a module or theme file, in the module cache, `_vendor/` or `themes/`:
+  the path below that module's root;
+  - any other file in the project: the path below the project, with a leading
+  `content/` removed;
+  - any other file (a mount from outside, a module replaced by a local
+  directory): the logical path below `content`, `.File.Path`. Nothing public
+  says where its root is.
+
+  @param {File} .  the page's .File
+
+  @return {dict} "path", and "project": true when the file belongs to the project
+  */
+-}}
+{{- $filename := replace .Filename "\\" "/" -}}
+{{- $projectDir := printf "%s/" (replace hugo.WorkingDir "\\" "/") -}}
+{{- $module := "" -}}
+{{- range $dependency := hugo.Deps -}}
+  {{- range slice "_vendor" "themes" -}}
+    {{- $root := printf "%s%s/%s/" $projectDir . $dependency.Path -}}
+    {{- if strings.HasPrefix $filename $root -}}
+      {{- $module = strings.TrimPrefix $root $filename -}}
+    {{- end -}}
+  {{- end -}}
+  {{- /* The module cache holds <path>@<version>/, each capital letter written "!" and lower case. */ -}}
+  {{- $dep := . -}}
+  {{- with .Replace -}}{{- $dep = . -}}{{- end -}}
+  {{- if $dep.Version -}}
+    {{- $marker := printf "/%s@%s/" (replaceRE `([A-Z])` "!$1" $dep.Path) (replaceRE `([A-Z])` "!$1" $dep.Version) | lower -}}
+    {{- $parts := split $filename $marker -}}
+    {{- if gt (len $parts) 1 -}}
+      {{- $module = index $parts 1 -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $path := replace .Path "\\" "/" -}}
+{{- $project := false -}}
+{{- if $module -}}
+  {{- $path = $module -}}
+{{- else if strings.HasPrefix $filename $projectDir -}}
+  {{- $path = strings.TrimPrefix $projectDir $filename | strings.TrimPrefix "content/" -}}
+  {{- $project = true -}}
+{{- end -}}
+{{- return (dict "path" $path "project" $project) -}}
