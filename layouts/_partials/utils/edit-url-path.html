@@ -14,8 +14,7 @@
   @param {File} .  the page's .File
 
   @return {dict} "path", and "project": true when the file belongs to the project
-  */
--}}
+*/ -}}
 {{- $filename := replace .Filename "\\" "/" -}}
 {{- $projectDir := printf "%s/" (replace hugo.WorkingDir "\\" "/") -}}
 {{- $module := "" -}}
